@@ -360,3 +360,13 @@ Si el capturador decodifica el texto de prueba completo, subí el real:
 ```bash
 httpx -m POST -d user 'finn' -d script "$(base64 -w0 ex.sh)" http://10.168.192.7:80
 ```
+
+> **Pregunta de la consigna — nombre de la técnica y prevención**: esto es **exfiltración de datos
+> por túnel de DNS (DNS tunneling)** — usar el campo `QNAME` de consultas DNS legítimas como canal
+> encubierto para sacar datos, abusando de que casi ningún firewall bloquea DNS saliente. Como
+> admin de red, para prevenirlo/detectarlo: limitar qué hosts pueden resolver DNS directo a
+> servidores externos (forzar que todo pase por un resolver interno que vos controlás), loggear y
+> alertar por volumen anormal de queries o nombres de dominio muy largos/con entropía alta
+> (aspecto de datos codificados en base64, no de un hostname real), limitar la tasa de queries por
+> host, y usar un IDS/IPS con reglas específicas para DNS tunneling (longitud de subdominio,
+> cantidad de labels, frecuencia).
