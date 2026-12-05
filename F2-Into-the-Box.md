@@ -43,6 +43,8 @@ ssh -p 2331 -i alice_ecdsa alice@10.168.192.7 "cat ~/*flag* 2>/dev/null"
 
 ## 2. The Force be with You
 
+**Flag: `seclab{tHis IS 4 Pr3mI3r Of a command injection, mOre CHaLLENGes Ar3 c0MiNg}`**
+
 📍 **Kali, en `~/Descargas`.** `eve` configuró su SSH del lado del server con `ForceCommand`
 apuntando a un script propio: cualquier comando que mandes por SSH se ignora y en su lugar corre
 ese script, que solo deja pasar si le pedís exactamente `date`. La idea es que el script valida
