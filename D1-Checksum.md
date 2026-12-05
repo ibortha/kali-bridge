@@ -113,6 +113,13 @@ gpg -u A91D249853BF4BB5337F91096AF08C34E6750B8C --detach-sign -o /var/www/SHA256
 cat /tmp/eve/outputs/*
 ```
 
+> Si ya hiciste otro ejercicio de D1 antes (Saul Goodman, Evil 32, etc.), `/tmp/eve/outputs/`
+> puede tener líneas viejas de corridas anteriores — todos los daemons (`fetch_and_install_*`)
+> comparten los mismos archivos en `/var/www/` y van acumulando log en cada vuelta de ~30s, no
+> solo la última. Si el `cat` te muestra un `GOODSIG`/fingerprint que no es `A91D2498...` (por
+> ejemplo el de Darleen/Evil 32), es un log de antes de que sobreescribieras `SHA256SUMS.sig` —
+> esperá ~30-60s y volvé a catear para ver la vuelta nueva.
+
 ---
 
 ## 4. Saul Goodman
