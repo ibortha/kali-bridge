@@ -68,13 +68,32 @@ ssh -p 2260 Spence@10.168.192.7
 
 ## 3. PW Cracking (diccionario)
 
-📍 **Kali, en `~/Descargas`** (o donde hayas bajado `shadow`/`rockyou.txt.gz` de la página de seclab):
+📍 **Kali, en `~/Descargas`** (ahí tenés el `shadow` que bajaste de seclab). El `rockyou.txt.gz`
+**no** hay que bajarlo de ningún lado — ya viene en la VM de Kali en `/usr/share/wordlists/`.
 
 ```bash
-gunzip rockyou.txt.gz
+cp /usr/share/wordlists/rockyou.txt.gz .
+gunzip -k rockyou.txt.gz
 head -n 7000 rockyou.txt > mini-rockyou.txt
+```
 
-hashcat -m 7400 -a 0 -O -o found.txt shadow mini-rockyou.txt
+`hashcat -m 7400` necesita el hash sin los `:::::::` finales que tiene `/etc/shadow` — nos
+quedamos solo con usuario y hash:
+
+```bash
+cut -d: -f1,2 shadow > hashes.txt
+```
+
+Si `hashcat` tira `clGetPlatformIDs(): CL_PLATFORM_NOT_FOUND_KHR` / `No OpenCL, HIP or CUDA
+compatible platform found` (pasa porque la VM no tiene GPU pasada, y sin esto no hay ni CPU como
+backend): instalar el runtime OpenCL para CPU una sola vez:
+
+```bash
+sudo apt install -y pocl-opencl-icd
+```
+
+```bash
+hashcat -m 7400 -a 0 -O -o found.txt hashes.txt mini-rockyou.txt --username
 # found.txt: usuario:password
 ```
 
@@ -88,11 +107,12 @@ ssh -p 2260 Maynard@10.168.192.7
 
 ## 4. XKCD 936 (reglas de mutación)
 
-📍 **Kali, en la misma carpeta que `shadow`/`mini-rockyou.txt`.** Regla `c$1$2$3$!` = capitaliza la primera letra + agrega "123!" al final.
+📍 **Kali, en la misma carpeta que `hashes.txt`/`mini-rockyou.txt`** (del ejercicio 3). Regla
+`c$1$2$3$!` = capitaliza la primera letra + agrega "123!" al final.
 
 ```bash
 printf '%s\n' 'c$1$2$3$!' > rule
-hashcat -m 7400 -a 0 -r rule -O -o found.txt shadow mini-rockyou.txt
+hashcat -m 7400 -a 0 -r rule -O -o found.txt hashes.txt mini-rockyou.txt --username
 ```
 
 📍 **Kali** → con la password de `found.txt`:
