@@ -220,8 +220,9 @@ def handle(pkt):
     if pkt.haslayer(DNSQR):
         qname = pkt[DNSQR].qname.decode(errors="replace").rstrip(".")
         labels = qname.split(".")
-        if labels and labels[-1] == "tmp":
-            labels = labels[:-1]
+        if not labels or labels[-1] != "tmp":
+            return  # ruido de fondo (DNS normal del sistema), no es nuestra exfiltración
+        labels = labels[:-1]
         parts[pkt.time] = "".join(labels)
         print("query:", qname)
 
