@@ -11,11 +11,15 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Shoulder Surfing
 
-📍 **Kali.** La password está en una foto que da la consigna de seclab — hay que mirarla con atención.
+📍 **Kali.** La password está anotada en una esquina de la foto que da la consigna de seclab,
+mezclada entre las notas de Taylor — no tiene nada que ver con la matemática de alrededor.
+
+> Ya la leí en la foto: `AkOP!tri`. Si tu instancia te da otra foto, va a tener otra password
+> escrita de la misma forma (letras + símbolo suelto en una esquina).
 
 ```bash
 ssh -p 2260 Kim@10.168.192.7
-# ingresar la password que se ve en la foto
+# password: AkOP!tri
 ```
 
 ---
