@@ -93,14 +93,19 @@ MD5(k||m) es vulnerable a length-extension: podemos firmar `m || glue || extra` 
 clave. El script implementa el length-extension de MD5 en Python puro (mismo algoritmo que
 `Hash_Extender`), así que no hace falta clonar ni compilar esa herramienta.
 
+Este puerto (3178) **no tiene un oráculo `/sign`** — el par mensaje/firma inicial te lo da
+directamente el enunciado del challenge: `msg=foobar` (6 bytes) y `sig=dCwlqxyzNMk8OAI1Ty6HnQ==`
+(base64), asumiendo clave de 16 bytes. El script parte de ese valor dado, no lo pide al server.
+
 ```bash
 cat > /tmp/e1_extend.py << 'EOF'
-import requests, base64, re, struct, math
+import requests, base64, struct, math
 
 URL = "http://10.168.192.7:3178"
 KEY_LEN = 16
 KNOWN = b"foobar"
 EXTRA = b"flag=1"
+KNOWN_SIG_B64 = "dCwlqxyzNMk8OAI1Ty6HnQ=="  # dado por el enunciado del challenge
 
 def md5_padding(msg_len):
     pad = b'\x80'
@@ -139,27 +144,7 @@ def md5_extend(orig_digest_hex, key_len, known_data, extra):
         state = md5_compress(state, msg[i:i+64])
     return glue, struct.pack('<4I', *state).hex()
 
-import json
-
-def extract_fields(text):
-    text = text.strip()
-    try:
-        return {k.lower(): str(v) for k, v in json.loads(text).items()}
-    except Exception:
-        pass
-    fields = {k.lower(): v for k, v in re.findall(r'(\w+)\s*[:=]\s*(\S+)', text)}
-    if not fields:
-        tokens = [t for t in re.split(r'\s+', text) if len(t) > 8]
-        if len(tokens) == 1:
-            fields["signature"] = tokens[0]
-    return fields
-
-r = requests.post(f"{URL}/sign", data={"msg": base64.b64encode(KNOWN).decode()})
-print("sign:", repr(r.text))
-f = extract_fields(r.text)
-print("parsed fields:", f)
-sig_field = f.get("signature") or f.get("sig") or f.get("hash") or f.get("mac")
-sig_hex = base64.b64decode(sig_field).hex()
+sig_hex = base64.b64decode(KNOWN_SIG_B64).hex()
 
 glue, new_sig_hex = md5_extend(sig_hex, KEY_LEN, KNOWN, EXTRA)
 new_msg = KNOWN + glue + EXTRA
@@ -172,8 +157,8 @@ EOF
 python3 /tmp/e1_extend.py
 ```
 
-> `KEY_LEN = 16` es el largo de clave asumido en el write-up de referencia. Si tu `/verify`
-> devuelve error, probá otros largos típicos (8, 32) cambiando esa línea.
+> `KEY_LEN = 16` lo dice el propio enunciado ("tu intuición te dice que... es de 16 bytes"). Si
+> tu `/verify` igual devuelve error, puede que para tu instancia sea otro largo — probá 8 o 32.
 
 ---
 
