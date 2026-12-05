@@ -39,4 +39,6 @@ necesita la VM levantada o si ya está resuelto offline (flag incluido):
 - [I2-Reversing.md](I2-Reversing.md)
 - [J1-Forensics.md](J1-Forensics.md) — ejercicio 2 resuelto offline
 
-No hay guía de F2 (Into the Box): el repo de referencia no tiene esa categoría todavía.
+F2 (Into the Box) no está en el repo de referencia, se arma acá en vivo a medida que se resuelve:
+
+- [F2-Into-the-Box.md](F2-Into-the-Box.md)
