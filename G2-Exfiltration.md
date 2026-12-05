@@ -104,6 +104,15 @@ nc -vz -w 3 10.168.192.7 80
   reintentar varias veces seguidas). Si da timeout, el problema es de red/ruta antes de llegar a
   mandar el script, no del script en sí.
 
+> **Confirmado en vivo: `nc -vz -w 3 10.168.192.7 80` da `Connection timed out`** — el puerto 80 de
+> la VM no responde en absoluto a nivel TCP. Esto NO es un problema de Kali ni del script: en el
+> ejercicio 2 (Weak Firewall) ese mismo puerto 80 de esa misma VM respondió sin problema más
+> temprano en esta sesión. Que ahora ni siquiera abra la conexión significa que la instancia de la
+> VM se cayó, se reinició, o el scenario de seclab expiró — no que haya algo mal en tu red o en
+> `ex.sh`. Revisá en la página de seclab que el scenario siga **"running"** (si se reinició capaz
+> hasta cambió de IP) y, si hace falta, reiniciá/relanzá la instancia desde ahí antes de reintentar
+> cualquier `httpx` de este archivo.
+
 📍 **En otra pestaña**, con el listener de arriba ya corriendo:
 
 ```bash
