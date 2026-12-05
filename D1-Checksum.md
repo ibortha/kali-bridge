@@ -107,18 +107,26 @@ gpg --list-secret-keys --with-subkey-fingerprints
 printf '%s\n' '#!/bin/bash' 'cat "$1/eve_flag"' > /var/www/installer.sh
 (cd /var/www && sha256sum installer.sh > SHA256SUMS)
 gpg -u A91D249853BF4BB5337F91096AF08C34E6750B8C --detach-sign -o /var/www/SHA256SUMS.sig /var/www/SHA256SUMS
+gpg --export A91D249853BF4BB5337F91096AF08C34E6750B8C > /var/www/webmaster-public.pgp
 ```
+
+> **`/var/www/webmaster-public.pgp` es un solo archivo compartido** entre Dotfiles, Saul Goodman
+> y Evil 32 — cada `gpg --export ... > /var/www/webmaster-public.pgp` lo pisa entero. Si hiciste
+> Saul Goodman o Evil 32 antes que Dotfiles (como en este orden), ese archivo va a tener la clave
+> de Darleen/Charlie en vez de la vieja filtrada, y Eve no va a poder verificar tu firma
+> (`NO_PUBKEY 6AF08C34E6750B8C` en el log). Por eso el export de arriba es necesario acá
+> también, aunque el write-up de referencia no lo tenga — ahí asumen que hacés los ejercicios en
+> orden y nadie pisó el archivo todavía.
 
 ```bash
 cat /tmp/eve/outputs/*
 ```
 
-> Si ya hiciste otro ejercicio de D1 antes (Saul Goodman, Evil 32, etc.), `/tmp/eve/outputs/`
-> puede tener líneas viejas de corridas anteriores — todos los daemons (`fetch_and_install_*`)
-> comparten los mismos archivos en `/var/www/` y van acumulando log en cada vuelta de ~30s, no
-> solo la última. Si el `cat` te muestra un `GOODSIG`/fingerprint que no es `A91D2498...` (por
-> ejemplo el de Darleen/Evil 32), es un log de antes de que sobreescribieras `SHA256SUMS.sig` —
-> esperá ~30-60s y volvé a catear para ver la vuelta nueva.
+> Si ya hiciste otro ejercicio de D1 antes, `/tmp/eve/outputs/` puede tener líneas viejas de
+> corridas anteriores — todos los daemons (`fetch_and_install_*`) comparten los mismos archivos
+> en `/var/www/` y van acumulando log en cada vuelta de ~30s, no solo la última. Si el `cat` te
+> muestra un error o un `GOODSIG`/fingerprint que no es `A91D2498...`, es un log de antes de
+> este export — esperá ~30-60s y volvé a catear para ver la vuelta nueva.
 
 ---
 
