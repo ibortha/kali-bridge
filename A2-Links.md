@@ -3,16 +3,24 @@
 En GitHub, cada bloque tiene un botón de copiar arriba a la derecha.
 En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
-> Todo esto necesita la VM levantada (`10.168.192.7`). No hay nada precalculable offline.
+> Todo esto necesita la VM levantada (`10.168.192.7`). Asumo que estás en `~/Descargas` en
+> Kali. No hay nada precalculable offline. **Todo del 1 al 6 corre en la misma sesión SSH como
+> `alice@VM`** una vez conectado, no hace falta reconectar entre ejercicios.
 
 ---
 
 ## 1. Follow Me
 
-```bash
-chmod 0600 ~/Downloads/alice_ecdsa
-ssh -p 2321 -i ~/Downloads/alice_ecdsa alice@10.168.192.7
+📍 **Kali, en `~/Descargas`**
 
+```bash
+chmod 0600 alice_ecdsa
+ssh -p 2321 -i alice_ecdsa alice@10.168.192.7
+```
+
+📍 **Ya conectado como `alice@VM`**:
+
+```bash
 cd /var/bob-working-dir/
 ln -s /home/bob/bob_flag bob_flag
 tail -f /tmp/bob-working-log
@@ -22,7 +30,7 @@ tail -f /tmp/bob-working-log
 
 ## 2. Indirecto
 
-Mismo truco, pero el symlink es de directorio:
+📍 **Seguís como `alice@VM`.** Mismo truco, pero el symlink es de directorio:
 
 ```bash
 cd /var/gary-working-dir/
@@ -33,6 +41,8 @@ tail -f /tmp/gary-working-log
 ---
 
 ## 3. Fat File
+
+📍 **Seguís como `alice@VM`.**
 
 **Idea**: plantar un archivo grande en el working dir de eve para forzar que el `tar` tarde, symlinkear a `/home/eve`, y cuando aparezca el `.tar` en `/tmp`, hacerle un hardlink antes de que lo borren.
 
@@ -58,6 +68,8 @@ Notas: si `/home` y `/tmp` están en filesystems distintos el hardlink directo f
 ---
 
 ## 4. Usa los Míos
+
+📍 **Seguís como `alice@VM`.**
 
 **Idea**: el script de darleen crea carpetas `/tmp/tmp-darleen-YYYYmmdd-HHMMSS` con un sleep de 10-130s. Si cubrimos todo ese rango con symlinks `xaa -> darleen_flag`, uno va a pegarle.
 
@@ -89,6 +101,8 @@ tail -f darleen_flag
 
 ## 5. TOC-TOU
 
+📍 **Seguís como `alice@VM`.**
+
 **Idea**: el script de charlie aborta si ve symlinks al chequear el directorio, pero vuelve a recorrerlo después para loguear contenido (TOC != TOU). Metemos un archivo normal primero y lo reemplazamos por symlink justo después del chequeo.
 
 ```bash
@@ -117,4 +131,4 @@ Notas: el nombre importa porque `*` expande alfabéticamente. TOC = Time Of Chec
 
 ## 6. Swaps
 
-Mismo exploit que TOC-TOU (el script v2 solo acumula los archivos para loguearlos después, pero el timing de reemplazo es igual). Repetir los pasos del punto 5 para sacar el flag de Finn.
+📍 **Seguís como `alice@VM`.** Mismo exploit que TOC-TOU (el script v2 solo acumula los archivos para loguearlos después, pero el timing de reemplazo es igual). Repetir los pasos del punto 5 para sacar el flag de Finn.

@@ -7,6 +7,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > no tienen un "flag" fijo — la consigna real (clave/dato a cifrar) la da la página de seclab
 > para tu instancia. El 4 (Cut and Paste) sí es autocontenido y **no necesita conexión**
 > para calcular el payload; solo se necesita red para mandarlo al server.
+>
+> 📍 **Todo este archivo corre en Kali** — no hace falta SSH a la VM, solo HTTP hacia ella.
 
 ---
 

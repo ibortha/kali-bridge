@@ -5,6 +5,9 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 > El 2 ya lo pude resolver sin tocar la VM (era una URL pública). El 1 y el 3 necesitan el
 > `disk.img.zip` que da la página de seclab — no está precalculado acá.
+>
+> 📍 **Todo este archivo corre en Kali** — se monta/analiza el `disk.img` localmente, no
+> hace falta SSH a la VM.
 
 ---
 

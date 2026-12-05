@@ -7,6 +7,9 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > son los que vi en el write-up de referencia — probablemente tu server te devuelva
 > ciphertext/nonce/signature distintos la primera vez que hagas `/sign`, así que hay que
 > recalcular con esos valores reales, no copiar los de acá literal.
+>
+> 📍 **Todo este archivo corre en Kali** — todo es HTTP (`curl`/`python3`/`requests`) hacia la
+> VM, no hace falta SSH en ningún punto.
 
 ---
 

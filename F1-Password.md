@@ -11,7 +11,7 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Shoulder Surfing
 
-La password está en una foto que da la consigna de seclab — hay que mirarla con atención.
+📍 **Kali.** La password está en una foto que da la consigna de seclab — hay que mirarla con atención.
 
 ```bash
 ssh -p 2260 Kim@10.168.192.7
@@ -22,7 +22,7 @@ ssh -p 2260 Kim@10.168.192.7
 
 ## 2. Batman (reutilización de contraseñas)
 
-Se conoce una password vieja de Kim. Comparando su hash con los hashes/salts de otros usuarios, buscar quién reutiliza la misma contraseña.
+📍 **Kali.** Se conoce una password vieja de Kim. Comparando su hash con los hashes/salts de otros usuarios, buscar quién reutiliza la misma contraseña.
 
 ```bash
 ssh -p 2260 Spence@10.168.192.7
@@ -33,13 +33,19 @@ ssh -p 2260 Spence@10.168.192.7
 
 ## 3. PW Cracking (diccionario)
 
+📍 **Kali, en `~/Descargas`** (o donde hayas bajado `shadow`/`rockyou.txt.gz` de la página de seclab):
+
 ```bash
 gunzip rockyou.txt.gz
 head -n 7000 rockyou.txt > mini-rockyou.txt
 
 hashcat -m 7400 -a 0 -O -o found.txt shadow mini-rockyou.txt
 # found.txt: usuario:password
+```
 
+📍 **Kali** → con la password de `found.txt`, conectate a la VM:
+
+```bash
 ssh -p 2260 Maynard@10.168.192.7
 ```
 
@@ -47,11 +53,15 @@ ssh -p 2260 Maynard@10.168.192.7
 
 ## 4. XKCD 936 (reglas de mutación)
 
-Regla `c$1$2$3$!` = capitaliza la primera letra + agrega "123!" al final.
+📍 **Kali, en la misma carpeta que `shadow`/`mini-rockyou.txt`.** Regla `c$1$2$3$!` = capitaliza la primera letra + agrega "123!" al final.
 
 ```bash
 printf '%s\n' 'c$1$2$3$!' > rule
 hashcat -m 7400 -a 0 -r rule -O -o found.txt shadow mini-rockyou.txt
+```
 
+📍 **Kali** → con la password de `found.txt`:
+
+```bash
 ssh -p 2260 Cox@10.168.192.7
 ```

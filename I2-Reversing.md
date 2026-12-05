@@ -6,6 +6,9 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > Necesita los binarios de cada ejercicio, que los da la página de seclab (o están en la VM).
 > Si no estás en x86-64 para correr el ELF, usar [GitHub Codespaces](https://github.com/codespaces).
 > Nada de esto se puede resolver sin el binario en mano.
+>
+> 📍 **Todo este archivo corre en Kali** (o en Codespaces si no estás en x86-64) — no hace
+> falta SSH a la VM.
 
 ---
 

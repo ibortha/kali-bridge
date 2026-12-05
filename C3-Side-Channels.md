@@ -3,6 +3,9 @@
 En GitHub, cada bloque tiene un botón de copiar arriba a la derecha.
 En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
+📍 **Todo este archivo corre en Kali** — todos los ataques son por HTTP hacia la VM
+(`10.168.192.7`), no hace falta SSH en ningún punto.
+
 ## 1. Power Attack
 
 No necesita script: se leen los bits del diagrama SVG a mano y se agrupan de 8 en 8.

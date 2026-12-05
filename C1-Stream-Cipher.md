@@ -8,6 +8,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > abajo, más el script por si querés verificarlo vos mismo. El 6 (MT19937) necesita un
 > `ciphertext`/`header.txt` que baja la página de seclab (instancia por equipo), así que
 > ese sí hay que resolverlo con conexión.
+>
+> 📍 **Todo este archivo corre en Kali** — no hace falta SSH a la VM en ningún punto.
 
 ---
 

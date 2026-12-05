@@ -11,6 +11,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Zapatilla
 
+📍 **Kali**
+
 ```bash
 ssh -p 42 alice@10.168.192.7
 ```
@@ -18,6 +20,8 @@ ssh -p 42 alice@10.168.192.7
 ---
 
 ## 2. Mapper
+
+📍 **Kali**
 
 ```bash
 nmap 10.168.192.7
@@ -29,6 +33,8 @@ ssh -p 3128 alice@10.168.192.7
 
 ## 3. Drop (firewall descarta paquetes)
 
+📍 **Kali**
+
 ```bash
 nmap 10.168.192.7 -p- --min-rtt-timeout 10s --max-rtt-timeout 30s --initial-rtt-timeout 10s
 # ej: 46330/tcp open unknown
@@ -39,7 +45,7 @@ ssh -p 46330 charlie@10.168.192.7
 
 ## 4. Knock Knock (port knocking)
 
-Abrir el `.pcapng` con Wireshark y anotar los puertos que reciben "pings" (SYN) en orden, y cuál tiene intercambio real de paquetes (ese es el puerto SSH final).
+📍 **Kali.** Abrir el `.pcapng` con Wireshark y anotar los puertos que reciben "pings" (SYN) en orden, y cuál tiene intercambio real de paquetes (ese es el puerto SSH final).
 
 ```bash
 sudo hping3 -S -p <puerto1> -c 1 -q 10.168.192.7

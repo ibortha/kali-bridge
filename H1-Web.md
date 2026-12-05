@@ -5,6 +5,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 > Necesita el server web de la VM arriba (`http://10.168.192.7:8080/...`). No hay nada
 > precalculable offline.
+>
+> 📍 **Todo esto se hace desde el navegador en Kali** — no hace falta SSH a la VM.
 
 ---
 

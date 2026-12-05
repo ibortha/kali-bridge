@@ -6,6 +6,10 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > Necesita la VM (`10.168.192.7`) y que Kali escuche en su propia IP (`KALI_IP` abajo, ajustar
 > a la IP real de tu Kali en la red del lab). El ejercicio 5 ya lo pude decodificar sin tocar
 > nada en vivo (dejo el flag), el resto hay que capturarlo en el momento.
+>
+> 📍 **Todo este archivo corre en Kali** — los bloques "escuchar" corren en tu propia
+> terminal de Kali; los `ex.sh` que empiezan con `cat >` también se *crean* en Kali, pero su
+> contenido es el script que termina ejecutándose **en la VM** (lo sube el `httpx` de abajo).
 
 ---
 
