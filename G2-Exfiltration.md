@@ -80,6 +80,8 @@ httpx -m POST -d user 'bob' -d script "$(base64 ex.sh)" http://10.168.192.7:80
 
 ## 3. Forgotten (UDP)
 
+**Flag: `seclab{SOM30nE ForGo7 To bLock UDP t00}`**
+
 📍 **Primero el listener, sin salir todavía** (`nc -u -l -p` sin `-v` no imprime nada, pero ya
 está escuchando — no es que se cuelgue):
 
