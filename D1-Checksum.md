@@ -75,16 +75,18 @@ git show fd7671aa3a4341d32dcc3dd8682f5740dc95fc0c:dotfiles/.private-keys.gnupg >
 cat out.asc
 ```
 
-📍 **Seguís en Kali, en `~/Descargas`** — copiamos `out.asc` a la home de `webmaster` en la VM:
+📍 **Seguís en Kali, en `/tmp/seclab`** (ahí quedó `out.asc`, por los `cd` de arriba — no en
+`~/Descargas`). Copiamos `out.asc` a la home de `webmaster` en la VM, apuntando a la clave con
+ruta completa ya que no estás en `~/Descargas`:
 
 ```bash
-scp -P 2255 -i webmaster_ecdsa out.asc webmaster@10.168.192.7:/home/webmaster/out.asc
+scp -P 2255 -i ~/Descargas/webmaster_ecdsa out.asc webmaster@10.168.192.7:/home/webmaster/out.asc
 ```
 
-📍 **Kali** → conectar por SSH como `webmaster@VM`:
+📍 **Kali** → conectar por SSH como `webmaster@VM` (podés quedarte en `/tmp/seclab`, la ruta de la clave ya es completa):
 
 ```bash
-ssh -p 2255 -i webmaster_ecdsa webmaster@10.168.192.7
+ssh -p 2255 -i ~/Descargas/webmaster_ecdsa webmaster@10.168.192.7
 ```
 
 📍 **Ya conectado como `webmaster@VM`**:
