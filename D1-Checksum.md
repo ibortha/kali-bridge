@@ -142,8 +142,13 @@ Si todavía no tenés el binario (`zsh: no existe el fichero o el directorio: ..
 
 ```bash
 sudo apt install -y git rustc cargo clang make pkg-config nettle-dev libssl-dev capnproto libsqlite3-dev
-cargo install vanity_gpg
+cargo install vanity_gpg --locked
 ```
+
+> `--locked` es necesario: el crate es de 2022 y sin él, `cargo install` re-resuelve las
+> dependencias a las últimas versiones (ej. `console`/`indicatif` nuevos) que ya no compilan
+> entre sí (error típico: `unresolved import console::Term`). `--locked` usa el `Cargo.lock`
+> que el propio crate trae, con versiones que sí compilan juntas.
 
 ```bash
 ~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c Ed25519
