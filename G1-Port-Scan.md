@@ -33,6 +33,9 @@ ssh -p 3128 alice@10.168.192.7
 
 ## 3. Drop (firewall descarta paquetes)
 
+**Flag: `seclab{DROpPING PACk37s maKE5 5C4nn3r MUCh hArDer}`** (sale directo en el banner MOTD al
+conectar por SSH al puerto que encuentre el scan, antes de pedir password)
+
 📍 **Kali**
 
 ```bash
@@ -46,9 +49,9 @@ ssh -p 46330 charlie@10.168.192.7
 > muchísimo). Con `--max-retries 2` baja mucho el total sin perder el puerto real — el puerto
 > que SÍ responde no necesita tantos reintentos para detectarse.
 
-**Ultra rápido**: en vez de `nmap`, `masscan` manda los SYN a los 65535 puertos sin esperar
-respuesta antes de pasar al siguiente (sin reintentos por default) — termina en segundos en vez
-de horas, porque a los puertos dropeados ni siquiera los espera:
+**Ultra rápido (confirmado, usar este)**: en vez de `nmap`, `masscan` manda los SYN a los 65535
+puertos sin esperar respuesta antes de pasar al siguiente (sin reintentos por default) — termina
+en segundos en vez de horas, porque a los puertos dropeados ni siquiera los espera:
 
 ```bash
 sudo apt install -y masscan
@@ -56,6 +59,8 @@ sudo masscan 10.168.192.7 -p1-65535 --rate 10000
 # ej: Discovered open port 46330/tcp on 10.168.192.7
 ssh -p 46330 charlie@10.168.192.7
 ```
+
+El flag aparece directo en el MOTD al conectar, antes de que pida password.
 
 > `--rate 10000` son paquetes/segundo — a ese ritmo los 65535 puertos salen en ~7 segundos más
 > el tiempo de espera de respuestas. Si no encuentra el puerto (puede pasar, `masscan` no
