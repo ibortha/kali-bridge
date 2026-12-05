@@ -139,10 +139,27 @@ def md5_extend(orig_digest_hex, key_len, known_data, extra):
         state = md5_compress(state, msg[i:i+64])
     return glue, struct.pack('<4I', *state).hex()
 
+import json
+
+def extract_fields(text):
+    text = text.strip()
+    try:
+        return {k.lower(): str(v) for k, v in json.loads(text).items()}
+    except Exception:
+        pass
+    fields = {k.lower(): v for k, v in re.findall(r'(\w+)\s*[:=]\s*(\S+)', text)}
+    if not fields:
+        tokens = [t for t in re.split(r'\s+', text) if len(t) > 8]
+        if len(tokens) == 1:
+            fields["signature"] = tokens[0]
+    return fields
+
 r = requests.post(f"{URL}/sign", data={"msg": base64.b64encode(KNOWN).decode()})
-print("sign:", r.text)
-f = dict(re.findall(r'(\w+)\s*[:=]\s*(\S+)', r.text))
-sig_hex = base64.b64decode(f["Signature"]).hex()
+print("sign:", repr(r.text))
+f = extract_fields(r.text)
+print("parsed fields:", f)
+sig_field = f.get("signature") or f.get("sig") or f.get("hash") or f.get("mac")
+sig_hex = base64.b64decode(sig_field).hex()
 
 glue, new_sig_hex = md5_extend(sig_hex, KEY_LEN, KNOWN, EXTRA)
 new_msg = KNOWN + glue + EXTRA
