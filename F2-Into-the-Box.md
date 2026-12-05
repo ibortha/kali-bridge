@@ -129,3 +129,15 @@ export LESSOPEN='|/bin/sh -c "id; cat ~/*flag* 2>/dev/null; cat /home/*/*flag* 2
 export LESSCLOSE='/bin/true'
 ssh -p 2331 -i bob_ecdsa -o SendEnv=LESSOPEN -o SendEnv=LESSCLOSE -o SendEnv=LESSPIPE -o SendEnv=LESSSECURE bob@10.168.192.7
 ```
+
+> Confirmado en vivo: con los `-o SendEnv=` repetidos (uno por variable) y `LESSSECURE=0`, ya no
+> aparece el warning/cierre — pero `LESSOPEN` sigue sin tener efecto, seguís viendo los búhos en
+> vez de la salida de `id`. Posible causa: `less` solo dispara `LESSOPEN` cuando recibe un
+> **nombre de archivo** como argumento; si el script del server hace algo tipo `cat archivo |
+> less` (le pasa el contenido por stdin en vez de pasarle el nombre), `LESSOPEN` nunca se activa
+> — es una limitación real de `less`, no de la inyección de entorno.
+>
+> Para confirmar esto, adentro del `less` forzado (conexión normal, sin `-T`) apretar `=` (una
+> sola tecla, sin Enter) — te muestra qué archivo cree que está mostrando. Si dice algo como
+> `(standard input)` en vez de un path real, confirma que viene por stdin y hay que buscar otro
+> vector (por ejemplo `LESSPIPE`, que sí se usa para contenido recibido por un pipe/stdin).
