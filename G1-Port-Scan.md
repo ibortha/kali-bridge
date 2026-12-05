@@ -36,10 +36,15 @@ ssh -p 3128 alice@10.168.192.7
 📍 **Kali**
 
 ```bash
-nmap 10.168.192.7 -p- --min-rtt-timeout 10s --max-rtt-timeout 30s --initial-rtt-timeout 10s
+nmap 10.168.192.7 -p- --min-rtt-timeout 10s --max-rtt-timeout 30s --initial-rtt-timeout 10s --max-retries 2
 # ej: 46330/tcp open unknown
 ssh -p 46330 charlie@10.168.192.7
 ```
+
+> Sin `--max-retries 2` esto tarda ~5 horas (confirmado en vivo: nmap reintenta 10 veces por
+> default contra los puertos que el firewall dropea, y con estos timeouts tan largos eso suma
+> muchísimo). Con `--max-retries 2` baja mucho el total sin perder el puerto real — el puerto
+> que SÍ responde no necesita tantos reintentos para detectarse.
 
 ---
 
