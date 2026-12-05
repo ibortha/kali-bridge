@@ -12,6 +12,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Unauthorized
 
+**Flag: `seclab{you m4y SurPrISE hOw M4NY TIMEs 7hi5 7rIvI4L TrICK W0rKs}`**
+
 📍 **Kali, en `~/Descargas`.** La clave que da seclab se llama `alice_ecdsa` pero el contenido
 es en realidad `ssh-ed25519` (el nombre del archivo no importa, `ssh` detecta el tipo solo).
 
