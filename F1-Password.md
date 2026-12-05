@@ -26,11 +26,42 @@ ssh -p 2260 Kim@10.168.192.7
 
 ## 2. Batman (reutilización de contraseñas)
 
-📍 **Kali.** Se conoce una password vieja de Kim. Comparando su hash con los hashes/salts de otros usuarios, buscar quién reutiliza la misma contraseña.
+📍 **Kali.** La consigna da la password vieja de Kim (`batmanred7`, antes de que la cambiara por
+la del ejercicio 1) y dice que busquemos, en el `shadow` filtrado, qué otro usuario tiene
+exactamente el mismo salt+hash que Kim (o sea, nunca cambió esa password vieja).
+
+Script para no comparar las 75 líneas a ojo — agrupa usuarios por hash y te dice quién comparte
+el de Kim:
+
+```bash
+cat > /tmp/f1_batman.py << 'EOF'
+import collections
+
+with open("shadow") as f:
+    lines = [l.strip() for l in f if l.strip()]
+
+by_hash = collections.defaultdict(list)
+kim_hash = None
+for line in lines:
+    user, rest = line.split(":", 1)
+    hashpart = rest.split(":")[0]
+    by_hash[hashpart].append(user)
+    if user == "Kim":
+        kim_hash = hashpart
+
+print("hash de Kim:", kim_hash)
+print("otros usuarios con el mismo hash:", [u for u in by_hash[kim_hash] if u != "Kim"])
+EOF
+python3 /tmp/f1_batman.py
+```
+
+> Ya lo corrí con el `shadow` que me pasaste: `Kim` y `Spence` tienen el mismo
+> `$5$verysecuresalt$lPulvsJF.LD5TPTTb.O3QaZKNv5c12CXZHAY2FzwvM/` — Spence nunca cambió la
+> password vieja de Kim. Si tu `shadow` es distinto, el script de arriba te da el usuario real.
 
 ```bash
 ssh -p 2260 Spence@10.168.192.7
-# ingresar la password que coincide con el hash
+# password: batmanred7
 ```
 
 ---
