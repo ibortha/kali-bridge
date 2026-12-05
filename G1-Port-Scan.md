@@ -54,7 +54,17 @@ import sys
 from collections import defaultdict
 from scapy.all import rdpcap, TCP, IP
 
-PCAP = sys.argv[1] if len(sys.argv) > 1 else "knock.pcapng"
+import glob, os
+
+if len(sys.argv) > 1:
+    PCAP = sys.argv[1]
+else:
+    candidatos = glob.glob(os.path.expanduser("~/Descargas/*.pcapng"))
+    if not candidatos:
+        sys.exit("No encontré ningún .pcapng en ~/Descargas -- pasá la ruta como argumento: python3 /tmp/g1_knock.py /ruta/real.pcapng")
+    PCAP = candidatos[0]
+    print("Usando:", PCAP)
+
 VM_IP = "10.168.192.7"
 
 pkts = rdpcap(PCAP)
@@ -76,13 +86,17 @@ for port, flaglist in flows.items():
     if len(flaglist) > 1 and len(set(flaglist)) > 1:
         print(f"  puerto {port}: {len(flaglist)} paquetes, flags {flaglist}")
 EOF
-python3 /tmp/g1_knock.py /ruta/al/archivo.pcapng
+python3 /tmp/g1_knock.py
 ```
 
-Si falta `scapy`: `sudo apt install -y python3-scapy`.
+Si falta `scapy`: `sudo apt install -y python3-scapy`. Si tenés más de un `.pcapng` en
+`~/Descargas` o lo guardaste en otro lado, pasale la ruta real como argumento:
+`python3 /tmp/g1_knock.py ~/Descargas/el_nombre_real.pcapng`.
 
-Con la secuencia de knocks y el puerto final que imprimió el script arriba, completalos acá y
-corré:
+**Importante**: el script de abajo (`g1_knock.sh`) necesita los puertos reales que imprimió el
+script de arriba — no lo corras todavía si arriba no te tiró ningún puerto (vas a tener los
+placeholders `<puerto1>` literales y te va a tirar error de sintaxis). Completalos con los
+números reales y recién ahí corré esto:
 
 ```bash
 cat > /tmp/g1_knock.sh << 'EOF'
