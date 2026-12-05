@@ -376,6 +376,7 @@ Si falta `tshark`: `sudo apt install -y tshark`.
 
 ```bash
 python3 -c "open('/tmp/test_flag','wb').write(b'TEST-' + b'A'*700)"
+sudo rm -f /tmp/chop_test.pcap
 sudo tcpdump -ni lo -s0 -w /tmp/chop_test.pcap 'udp dst port 53'
 ```
 
@@ -397,6 +398,7 @@ Si imprime el texto de prueba completo, pasar al real:
 📍 **Terminal 1 — real**:
 
 ```bash
+sudo rm -f /tmp/chop.pcap
 sudo tcpdump -ni eth1 -s0 -w /tmp/chop.pcap 'udp dst port 53 and dst host 10.168.192.2'
 ```
 
