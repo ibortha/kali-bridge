@@ -142,13 +142,15 @@ Si todavía no tenés el binario (`zsh: no existe el fichero o el directorio: ..
 
 ```bash
 sudo apt install -y git rustc cargo clang make pkg-config nettle-dev libssl-dev capnproto libsqlite3-dev
-cargo install vanity_gpg --locked
+cargo install --git https://github.com/RedL0tus/VanityGPG --locked
 ```
 
-> `--locked` es necesario: el crate es de 2022 y sin él, `cargo install` re-resuelve las
-> dependencias a las últimas versiones (ej. `console`/`indicatif` nuevos) que ya no compilan
-> entre sí (error típico: `unresolved import console::Term`). `--locked` usa el `Cargo.lock`
-> que el propio crate trae, con versiones que sí compilan juntas.
+> **No uses `cargo install vanity_gpg` a secas.** La versión publicada en crates.io (0.3.2) trae
+> un `Cargo.toml`/`Cargo.lock` que resuelve `indicatif 0.16.2` junto con un `console` demasiado
+> nuevo (0.16.7) que le rompe la compilación (`unresolved import console::Term`), y `--locked`
+> no alcanza a arreglarlo porque el problema está en el propio lockfile publicado. El repo de
+> GitHub (rama `master`) sí tiene un lockfile sano (`indicatif 0.17.6` + `console 0.15.7`), por
+> eso instalamos con `--git ... --locked` en vez de desde crates.io.
 
 ```bash
 ~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c Ed25519
