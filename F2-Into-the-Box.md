@@ -13,20 +13,26 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 ## 1. Unauthorized
 
 📍 **Kali, en `~/Descargas`.** La clave que da seclab se llama `alice_ecdsa` pero el contenido
-es en realidad `ssh-ed25519` (el nombre del archivo no importa, `ssh` detecta el tipo solo). El
-server puede tirar un banner de "Unauthorized" al conectar — es solo un mensaje, no bloquea el
-login.
+es en realidad `ssh-ed25519` (el nombre del archivo no importa, `ssh` detecta el tipo solo).
 
 ```bash
-chmod 0600 "alice_ecdsa (2)"
-ssh -p 2331 -i "alice_ecdsa (2)" alice@10.168.192.7
+chmod 0600 alice_ecdsa
+ssh -p 2331 -i alice_ecdsa alice@10.168.192.7
 ```
 
-> Si descargaste la clave sin el sufijo `(2)`, usá `alice_ecdsa` a secas en el comando.
-
-📍 **Ya conectado como `alice@VM`** — buscar el flag en su home:
+Al conectar tira un banner de "Unauthorized" y corta la conexión (`Connection to ... closed`)
+antes de darte una shell. Ese cartel+exit suele estar en un script que solo corre al abrir una
+shell **interactiva** de login (tipo `.bash_profile`/`.bashrc` con un `exit` al final) — no en el
+login en sí. Pedile a SSH que ejecute un comando directo en vez de una shell interactiva, y ese
+script ni se llega a correr:
 
 ```bash
-ls -la ~
-cat ~/*flag* 2>/dev/null
+ssh -p 2331 -i alice_ecdsa alice@10.168.192.7 "whoami && ls -la ~"
 ```
+
+```bash
+ssh -p 2331 -i alice_ecdsa alice@10.168.192.7 "cat ~/*flag* 2>/dev/null"
+```
+
+> Si el `Connection refused` aparece antes de llegar al banner, es que el scenario de seclab no
+> está "running" todavía — hay que iniciarlo desde la página (no alcanza con tener el passcode).
