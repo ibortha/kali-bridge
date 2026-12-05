@@ -13,6 +13,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Mounting
 
+**Flag: `seclab{WelCom3 70 7He b1U3 Te4M}`**
+
 ```bash
 unzip disk.img.zip
 mkdir tmp
@@ -40,6 +42,8 @@ curl https://book-of-gehn.github.io/1820f86f18f27-seclab-flag.txt
 ---
 
 ## 3. Recovery (file carving)
+
+**Flag: `seclab{mi5Sion AcCOMPliSh!}`**
 
 ```bash
 sudo umount tmp/

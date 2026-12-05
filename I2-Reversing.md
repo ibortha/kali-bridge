@@ -14,6 +14,8 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 
 ## 1. Grep Me
 
+**Flag: `seclab{C and C++ prOgramS 4Re M0rE dyN4mic Th4N YOU 7hInK}`**
+
 ```bash
 strings grepme | grep "seclab"
 ```
@@ -179,6 +181,8 @@ chmod +x /tmp/i2_hookme.sh
 ---
 
 ## 5. Reverse Me
+
+**Flag: `seclab{Now you ar3 S3EiNg the m4TRIx}`**
 
 ```bash
 objdump -d reverseme | less
