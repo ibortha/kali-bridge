@@ -112,6 +112,14 @@ nc -vz -w 3 10.168.192.7 80
 > `ex.sh`. Revisá en la página de seclab que el scenario siga **"running"** (si se reinició capaz
 > hasta cambió de IP) y, si hace falta, reiniciá/relanzá la instancia desde ahí antes de reintentar
 > cualquier `httpx` de este archivo.
+>
+> **Causa real confirmada (log de consola de la VM)**: al reiniciar el scenario aparecen mensajes
+> `watchdog: BUG: soft lockup - CPU#N stuck for Ns!` apuntando a `containerd-shim` — es el kernel
+> del host avisando que una CPU estuvo bloqueada decenas/cientos de segundos. Es sobrecarga de la
+> infraestructura del lab (el host que corre los contenedores de seclab), no algo relacionado con
+> Kali, con `ex.sh`, ni con UDP vs TCP. Mientras el scenario esté recién reiniciado (`Scenario ...
+> ready. Happy hacking!` reciente en el log) va a andar mejor; si vuelve a congelarse, reiniciar el
+> scenario de nuevo desde la página es la única solución real.
 
 📍 **En otra pestaña**, con el listener de arriba ya corriendo:
 
