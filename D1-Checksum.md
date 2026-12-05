@@ -138,8 +138,15 @@ Darleen valida con el ID corto de GPG (8 hex), no el fingerprint completo (40 he
 
 📍 **Kali, en `~/Descargas`** (la fuerza bruta de la vanity key se hace local, con toda la CPU de tu máquina — no en la VM)
 
+Si todavía no tenés el binario (`zsh: no existe el fichero o el directorio: .../.cargo/bin/vanity_gpg`), instalá primero el crate:
+
 ```bash
-~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c ed25519
+sudo apt install -y git rustc cargo clang make pkg-config nettle-dev libssl-dev capnproto libsqlite3-dev
+cargo install vanity_gpg
+```
+
+```bash
+~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c Ed25519
 ```
 
 Esto puede tardar (es fuerza bruta). Imprime un fingerprint (`FPR`) y guarda un archivo
