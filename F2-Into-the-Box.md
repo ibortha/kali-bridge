@@ -109,3 +109,26 @@ Si en cambio seguís viendo "The owls are not what they seem." tal cual, la vari
 llegando — probar escribiendo `LESSOPEN` con doble pipe (`||` en vez de `|`, variante del
 formato que algunas versiones de `less` requieren) o revisar que `SendEnv` matchee contra
 `AcceptEnv LESS*` del lado server (puede que el patrón real sea más restrictivo que `LESS*`).
+
+> Dentro del `less` forzado solo se puede `q` (salir) o `h` (ayuda) — no hay prompt de comandos,
+> así que no se puede diagnosticar desde ahí adentro. Hay que verificar desde afuera, antes de
+> que la sesión caiga en el pager.
+
+Diagnóstico: confirmar que el cliente **realmente manda** la variable (sin esto, da igual lo que
+pruebes del lado del payload). Usamos `-T` para no quedar colgados en el pager interactivo:
+
+```bash
+export LESSOPEN='|/usr/bin/id #%s'
+ssh -v -T -p 2331 -i bob_ecdsa -o SendEnv="LESSOPEN LESSCLOSE LESSPIPE" bob@10.168.192.7 < /dev/null 2>&1 | grep -i -E "sendenv|Sending env|debug1: Authenticated"
+```
+
+- Si **no aparece ninguna línea** `Sending env LESSOPEN...`: el cliente nunca la mandó — probar
+  con `SetEnv` en vez de `SendEnv` (no depende de que la variable ya esté exportada localmente,
+  la manda directo):
+  ```bash
+  ssh -p 2331 -i bob_ecdsa -o SetEnv='LESSOPEN=|/usr/bin/id #%s' bob@10.168.192.7
+  ```
+- Si la línea **sí aparece** pero igual ves los búhos: el cliente la mandó bien, el problema está
+  del lado del server (`AcceptEnv` no matchea el nombre, o el proceso que corre `less` limpia el
+  entorno antes de ejecutarlo — en ese caso esta vía puede estar cerrada y hay que buscar otro
+  vector).
