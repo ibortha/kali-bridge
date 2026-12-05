@@ -22,45 +22,87 @@ strings grepme | grep "seclab"
 
 ## 2. Debug Me
 
+El script corre gdb en modo batch (sin consola interactiva), parsea el valor de `key` que
+imprime, y corre el binario con ese valor — un solo paso, sin copiar nada a mano:
+
 ```bash
 chmod +x ./debugme
-gdb -q ./debugme
-```
-```
-(gdb) break generate_secret_key
-(gdb) run AAA
-(gdb) finish
-(gdb) print key
-```
-```bash
-./debugme <key_impresa_por_gdb>
+cat > /tmp/i2_debugme.sh << 'EOF'
+#!/bin/bash
+OUT=$(gdb -q --batch \
+  -ex 'break generate_secret_key' \
+  -ex 'run AAA' \
+  -ex 'finish' \
+  -ex 'print key' \
+  ./debugme 2>/dev/null)
+echo "$OUT"
+KEY=$(echo "$OUT" | grep '^\$1 =' | sed -E 's/.*"(.*)".*/\1/; t; s/^\$1 = //')
+echo "key extraida: $KEY"
+./debugme "$KEY"
+EOF
+chmod +x /tmp/i2_debugme.sh
+/tmp/i2_debugme.sh
 ```
 
 ---
 
 ## 3. Patch Me
 
-```bash
-objdump -d patchme
-# buscar algo como: cmp $0x1,%eax   (anotar el file offset)
+En vez de `objdump` a ojo + `hexedit` a mano, un script busca la instrucción `cmp $0x1,%eax`,
+saca su file offset del propio `objdump`, y le cambia el último byte (`01` → `00`) directo en
+el archivo:
 
-sudo apt install ncurses-hexedit
-hexedit patchme
-# Ctrl+T -> ir al offset encontrado, cambiar 01 -> 00, Ctrl+X para guardar
+```bash
+cat > /tmp/i2_patchme.py << 'EOF'
+import re, subprocess
+
+out = subprocess.run(["objdump", "-d", "patchme"], capture_output=True, text=True).stdout
+m = re.search(r'^\s*([0-9a-f]+):\s*([0-9a-f ]+)\s*cmp\s+\$0x1,%eax', out, re.M)
+if not m:
+    print("No encontré la instrucción 'cmp $0x1,%eax' -- revisar el objdump a mano:")
+    print(out)
+    raise SystemExit(1)
+
+offset = int(m.group(1), 16)
+nbytes = len(m.group(2).split())
+print(f"Instrucción en offset 0x{offset:x} ({nbytes} bytes)")
+
+with open("patchme", "r+b") as f:
+    f.seek(offset)
+    data = bytearray(f.read(nbytes))
+    print("bytes actuales:", data.hex())
+    if data[-1] != 0x01:
+        print("el último byte no es 0x01, revisar a mano:", data.hex())
+        raise SystemExit(1)
+    data[-1] = 0x00
+    f.seek(offset)
+    f.write(data)
+    print("bytes nuevos:  ", data.hex())
+EOF
+python3 /tmp/i2_patchme.py
 ```
+
+Con el binario ya parchado, el siguiente script lee el stack vía gdb (`dump memory` en vez de
+leer `x/16cb` a ojo) y corre el binario con el valor leakeado:
 
 ```bash
 chmod +x ./patchme
-gdb -q ./patchme
-```
-```
-(gdb) break generate_secret_key
-(gdb) run AAA
-(gdb) finish
-(gdb) x/16cb $sp
-```
-```bash
-./patchme <key_leida_del_stack>
+cat > /tmp/i2_patchme_run.sh << 'EOF'
+#!/bin/bash
+rm -f /tmp/i2_stack.bin
+gdb -q --batch \
+  -ex 'break generate_secret_key' \
+  -ex 'run AAA' \
+  -ex 'finish' \
+  -ex 'dump memory /tmp/i2_stack.bin $sp $sp+16' \
+  ./patchme 2>/dev/null
+xxd /tmp/i2_stack.bin
+KEY=$(python3 -c "d=open('/tmp/i2_stack.bin','rb').read(); print(d.split(b'\x00')[0].decode('latin1'))")
+echo "key extraída: $KEY"
+./patchme "$KEY"
+EOF
+chmod +x /tmp/i2_patchme_run.sh
+/tmp/i2_patchme_run.sh
 ```
 
 ---
@@ -109,17 +151,29 @@ long ptrace(enum __ptrace_request request, ...) {
 ```bash
 gcc -shared -fPIC -O2 -ldl -o poison.so poison.c
 chmod +x ./hookme ./poison.so
-gdb -q ./hookme
 ```
-```
-(gdb) set environment LD_PRELOAD ./poison.so
-(gdb) b strncmp@plt
-(gdb) run AAA
-(gdb) finish
-(gdb) x/16cb $sp
-```
+
+Mismo truco que en Patch Me: `dump memory` en vez de leer `x/16cb` a ojo, y correr el binario
+con el valor leakeado en el mismo script:
+
 ```bash
-./hookme <key_leida_del_stack>
+cat > /tmp/i2_hookme.sh << 'EOF'
+#!/bin/bash
+rm -f /tmp/i2_stack2.bin
+gdb -q --batch \
+  -ex 'set environment LD_PRELOAD ./poison.so' \
+  -ex 'break strncmp@plt' \
+  -ex 'run AAA' \
+  -ex 'finish' \
+  -ex 'dump memory /tmp/i2_stack2.bin $sp $sp+16' \
+  ./hookme 2>/dev/null
+xxd /tmp/i2_stack2.bin
+KEY=$(python3 -c "d=open('/tmp/i2_stack2.bin','rb').read(); print(d.split(b'\x00')[0].decode('latin1'))")
+echo "key extraída: $KEY"
+./hookme "$KEY"
+EOF
+chmod +x /tmp/i2_hookme.sh
+/tmp/i2_hookme.sh
 ```
 
 ---

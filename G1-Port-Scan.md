@@ -45,15 +45,57 @@ ssh -p 46330 charlie@10.168.192.7
 
 ## 4. Knock Knock (port knocking)
 
-📍 **Kali.** Abrir el `.pcapng` con Wireshark y anotar los puertos que reciben "pings" (SYN) en orden, y cuál tiene intercambio real de paquetes (ese es el puerto SSH final).
+📍 **Kali.** En vez de abrir el `.pcapng` en Wireshark a mano, un script con `scapy` saca solo
+el orden de los SYN y cuál puerto tuvo intercambio real de paquetes (ese es el puerto SSH final):
 
 ```bash
-sudo hping3 -S -p <puerto1> -c 1 -q 10.168.192.7
-sudo hping3 -S -p <puerto2> -c 1 -q 10.168.192.7
-sudo hping3 -S -p <puerto3> -c 1 -q 10.168.192.7
-sudo hping3 -S -p <puerto4> -c 1 -q 10.168.192.7
-sudo hping3 -S -p <puerto5> -c 1 -q 10.168.192.7
-sudo hping3 -S -p <puerto6> -c 1 -q 10.168.192.7
+cat > /tmp/g1_knock.py << 'EOF'
+import sys
+from collections import defaultdict
+from scapy.all import rdpcap, TCP, IP
 
-ssh -p <puerto_final> evelyn@10.168.192.7
+PCAP = sys.argv[1] if len(sys.argv) > 1 else "knock.pcapng"
+VM_IP = "10.168.192.7"
+
+pkts = rdpcap(PCAP)
+flows = defaultdict(list)
+syn_order = []
+
+for p in pkts:
+    if IP in p and TCP in p and p[IP].dst == VM_IP:
+        port = p[TCP].dport
+        flags = str(p[TCP].flags)
+        flows[port].append(flags)
+        if flags == "S" and port not in syn_order:
+            syn_order.append(port)
+
+print("Orden de puertos con SYN (secuencia de knocks):", syn_order)
+
+print("\nPuertos con intercambio real (mas de un paquete o mas de un flag distinto):")
+for port, flaglist in flows.items():
+    if len(flaglist) > 1 and len(set(flaglist)) > 1:
+        print(f"  puerto {port}: {len(flaglist)} paquetes, flags {flaglist}")
+EOF
+python3 /tmp/g1_knock.py /ruta/al/archivo.pcapng
+```
+
+Si falta `scapy`: `sudo apt install -y python3-scapy`.
+
+Con la secuencia de knocks y el puerto final que imprimió el script arriba, completalos acá y
+corré:
+
+```bash
+cat > /tmp/g1_knock.sh << 'EOF'
+#!/bin/bash
+PUERTOS=(<puerto1> <puerto2> <puerto3> <puerto4> <puerto5> <puerto6>)
+FINAL=<puerto_final>
+
+for p in "${PUERTOS[@]}"; do
+  sudo hping3 -S -p "$p" -c 1 -q 10.168.192.7
+done
+
+ssh -p "$FINAL" evelyn@10.168.192.7
+EOF
+chmod +x /tmp/g1_knock.sh
+/tmp/g1_knock.sh
 ```
