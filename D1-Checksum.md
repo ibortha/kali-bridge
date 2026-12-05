@@ -153,7 +153,7 @@ cargo install --git https://github.com/RedL0tus/VanityGPG --locked
 > eso instalamos con `--git ... --locked` en vez de desde crates.io.
 
 ```bash
-~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c Ed25519
+~/.cargo/bin/vanity_gpg -j 2 -u "John Server Master Doe <john.doe@evilcorp.example.com>" -p '(?i)3184eeeb$' -c ed25519
 ```
 
 Esto puede tardar (es fuerza bruta). Imprime un fingerprint (`FPR`) y guarda un archivo
