@@ -11,6 +11,17 @@ En la terminal de Kali pegá con **Ctrl+Shift+V** y apretá Enter.
 > terminal de Kali; los `ex.sh` que empiezan con `cat >` también se *crean* en Kali, pero su
 > contenido es el script que termina ejecutándose **en la VM** (lo sube el `httpx` de abajo).
 
+**Antes de arrancar**, confirmá tu IP real de Kali en la red del lab — todos los `ex.sh` de abajo
+tienen `KALI_IP="10.168.192.2"` hardcodeado como ejemplo, pero si tu IP real es otra, el `nc`
+que corre en la VM nunca te va a encontrar (y vas a ver timeouts sin ningún error claro):
+
+```bash
+ip addr show | grep "inet " | grep -v 127.0.0.1
+```
+
+Si lo que te tira ahí no es `10.168.192.2`, reemplazá `KALI_IP` en cada `ex.sh` de este archivo
+por tu IP real antes de copiarlo.
+
 ---
 
 ## 1. Call Home (TCP directo)
